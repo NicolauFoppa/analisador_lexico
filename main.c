@@ -67,7 +67,7 @@
 #define TKShiftDir 67
 #define TKShiftEsq 68
 #define TKIncremento 69
-#define TKDecremento 70
+#define TKDuploMenos 70
 #define TKSeta 71
 #define TKOrLogico 72
 #define TKMenorIgual 73
@@ -109,7 +109,7 @@ char nome[][20]={"","TKId","TKvoid","TKInt","TKFloat",
     ,"TKTresPontos","TKAtribShiftDir","TKAtribShiftEsq","TKAtribSoma"
     ,"TKAtribSub","TKAtribMult","TKAtribDiv","TKAtribMod"
     ,"TKAtribXor","TkAtribOr","TKShiftDir","TKShiftEsq"
-    ,"TKIncremento","TKDecremento","TKSeta","TkOrLogico"
+    ,"TKIncremento","TKDuploMenos","TKSeta","TkOrLogico"
     ,"TKMenorIgual","TKMeiorIgual","TKIgual","TKDiferente"
     ,"TKTill","TKModulo","TKMaior","TkMenor","TKXor","TKOr"
     ,"TKAndLogico","TKInterrogacao"
@@ -121,7 +121,7 @@ int tk;
 char lex[20];
 int lin=1;
 FILE *arqin;
-char c; // último caracter lido do arquivo
+char c; // �ltimo caracter lido do arquivo
 
 struct pal_res{char palavra[20]; int tk;};
 struct pal_res lista_pal[]={{"void",TKVoid},
@@ -172,10 +172,10 @@ return TKId;
 }
 
 
-void getToken(); // protótipos
+void getToken(); // prot�tipos
 void proxC();
 
-// variáveis globais para retrocesso
+// vari�veis globais para retrocesso
 
 typedef struct contexto{long posglobal;
                int tkant;
@@ -366,9 +366,60 @@ printf("char=%c pos=%d\n",c,pos);*/
                tk=TKMenor;
                return;
            }
+           if(c=='>'){
+                proxC();
+                if(c=='>'){
+                    proxC();
+                    if(c=='='){
+                        lex[posl]='\0';
+                        proxC();
+                        tk=TKAtribShiftDir;
+                        //printf("Reconheceu token TKAtribShiftDir\n");
+                        return;
+                    }
+                    lex[posl--]='\0';
+                    tk=TKShiftDir;
+                    return;
+                }
+                if(c=='='){
+                    lex[posl]='\0';
+                    tk=TKMaiorIgual;
+                    //printf("Reconheceu token TKMaiorIgual\n");
+
+                    return;
+                }
+                lex[posl--]='\0';
+                tk=TKMaior;
+                //printf("Reconheceu token TKMaior\n");
+                return;
+
+           }
+           if (c=='-')
+                {
+                proxC();
+                if (c=='-')
+                   {
+                   lex[posl++]='-';
+                    lex[posl]='\0';
+                   proxC();
+                   tk=TKDuploMenos;/*printf("Reconheceu token TKDuploMais\n");*/return;
+                   }
+                else if (c=='=')
+                   {
+                   lex[posl++]='=';
+                    lex[posl]='\0';
+                   proxC();
+                   tk=TKAtribSub;/*printf("Reconheceu token TKDuploMais\n");*/return;
+                   }
+                else
+                   {
+                   lex[posl]='\0';
+                   tk=TKM;/*printf("Reconheceu token TKSoma\n");*/return;
+                   }
+                }
            if (c==' ' || c=='\n' || c=='\t' || c=='\r') {proxC();posl--;break;}
              if (c=='\0') {tk=-1;return;}
-             printf("Erro léxico: encontrou o caracter %c (%d) na linha %d\n",c,c,lin);
+             printf("Erro l�xico: encontrou o caracter %c (%d) na linha %d\n",c,c,lin);
              while (c!='\n') proxC();
              break;
        case 1:if ((c>='a' && c<='z') || (c>='A' && c<='Z') || c=='_' || (c>='0' && c<='9')) {proxC();break;}
@@ -378,7 +429,7 @@ printf("char=%c pos=%d\n",c,pos);*/
              return;
       } //switch
    }// while
-}// função
+}// fun��o
 
 int main()
 {
@@ -387,8 +438,8 @@ if (!arqin) {
 printf("Erro na abertura do fonte.\n");
 return 0;
 }
-proxC(); // lê primeiro caracter do arquivo
-getToken(); // lê primeiro token
+proxC(); // l� primeiro caracter do arquivo
+getToken(); // l� primeiro token
 while (tk!=TKFimArquivo)
    {
    printf("tk=%d-%s lexema=%s\n",tk,nome[tk],lex);
